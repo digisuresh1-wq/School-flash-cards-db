@@ -1,0 +1,1814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A4 Outline Flashcard & Teaching Aid Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Bubblegum+Sans&family=Baloo+2:wght@600;800&family=Comic+Neue:wght@700&family=Chewy&family=Luckiest+Guy&family=Titan+One&family=Patrick+Hand&family=Kalam:wght@700&family=Indie+Flower&family=Nunito:wght@700;900&family=Poppins:wght@600;800&family=Montserrat:wght@700;900&family=Roboto+Slab:wght@700;900&family=Playfair+Display:wght@700;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --ok: #059669;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    /* Top Ribbon Menu Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      padding: 8px 14px;
+    }
+
+    .topbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--accent);
+      margin-right: 6px;
+      white-space: nowrap;
+    }
+
+    .menu-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .topbar-actions {
+      margin-left: auto;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn:hover {
+      background: #f1f5f9;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-ok {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: #ffffff;
+    }
+
+    .drawer-panel {
+      display: none;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .drawer-panel.open {
+      display: flex;
+    }
+
+    .ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .ctrl label {
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .ctrl select,
+    .ctrl input[type="number"],
+    .ctrl input[type="range"],
+    .ctrl input[type="text"] {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      font-size: 12px;
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .ctrl input[type="color"] {
+      width: 28px;
+      height: 24px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      cursor: pointer;
+      background: transparent;
+    }
+
+    /* Sheets Area */
+    .sheets-container {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .a4-sheet {
+      position: relative;
+      width: 297mm;
+      height: 210mm;
+      max-width: 96vw;
+      max-height: calc(96vw * 0.707);
+      background: #ffffff;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+      border-radius: 4px;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .a4-sheet.selected-sheet {
+      outline: 3px solid var(--accent);
+    }
+
+    .sheet-toolbar {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 30;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      padding: 4px 7px;
+      border-radius: 8px;
+      font-size: 11px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .sheet-logo {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      max-height: 54px;
+      max-width: 140px;
+      object-fit: contain;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .copyright-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 12px;
+      font-size: 10px;
+      color: rgba(15, 23, 42, 0.55);
+      pointer-events: none;
+      z-index: 25;
+      font-family: system-ui, sans-serif;
+    }
+
+    /* Interactive Canvas Boxes */
+    .canvas-box {
+      position: absolute;
+      cursor: grab;
+      transform-origin: center center;
+      touch-action: none;
+    }
+
+    .canvas-box:active {
+      cursor: grabbing;
+    }
+
+    .canvas-box.active-box {
+      outline: 2px dashed var(--accent);
+      z-index: 22;
+    }
+
+    .box-inner {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .box-inner img,
+    .box-inner svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .box-inner img {
+      object-fit: contain;
+    }
+
+    .resize-handle {
+      display: none;
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      background: var(--accent);
+      border: 2px solid #ffffff;
+      border-radius: 50%;
+      z-index: 26;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    .canvas-box.active-box .resize-handle,
+    .canvas-box.active-box .rotate-handle,
+    .canvas-box.active-box .box-quick-bar {
+      display: flex;
+    }
+
+    .handle-nw { top: -7px; left: -7px; cursor: nwse-resize; }
+    .handle-ne { top: -7px; right: -7px; cursor: nesw-resize; }
+    .handle-sw { bottom: -7px; left: -7px; cursor: nesw-resize; }
+    .handle-se { bottom: -7px; right: -7px; cursor: nwse-resize; }
+
+    .rotate-handle {
+      display: none;
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ok);
+      color: #ffffff;
+      font-size: 13px;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      z-index: 27;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+    }
+
+    .box-quick-bar {
+      display: none;
+      position: absolute;
+      top: -30px;
+      right: 0;
+      gap: 4px;
+      z-index: 28;
+    }
+
+    /* Gallery Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 12px;
+      width: min(960px, 95vw);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+    }
+
+    .modal-grid {
+      padding: 14px;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .variant-tile {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px;
+      text-align: center;
+      cursor: pointer;
+      background: #ffffff;
+      font-size: 11px;
+    }
+
+    .variant-tile.picked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      font-weight: 700;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+
+      body {
+        background: #ffffff;
+      }
+
+      .topbar,
+      .sheet-toolbar,
+      .resize-handle,
+      .rotate-handle,
+      .box-quick-bar,
+      .modal-backdrop,
+      .copyright-badge {
+        display: none !important;
+      }
+
+      .sheets-container {
+        padding: 0;
+        gap: 0;
+      }
+
+      .a4-sheet {
+        width: 297mm;
+        height: 210mm;
+        max-width: none;
+        max-height: none;
+        box-shadow: none;
+        border-radius: 0;
+        outline: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .a4-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .canvas-box.active-box {
+        outline: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">A4 Outline Flashcard Studio</div>
+
+      <div class="menu-tabs">
+        <button class="tab-btn active" data-drawer="drawer-multi">Multi-Pic &amp; Duplicate</button>
+        <button class="tab-btn" data-drawer="drawer-font">52 Fonts &amp; Curves</button>
+        <button class="tab-btn" data-drawer="drawer-outline">50 Cute Outlines</button>
+        <button class="tab-btn" data-drawer="drawer-style">Borders &amp; BG</button>
+        <button class="tab-btn" data-drawer="drawer-logo">School Logo</button>
+        <button class="tab-btn" data-drawer="drawer-github">GitHub DB</button>
+        <button class="tab-btn" data-drawer="drawer-sheets">Sheets (<span id="sheetCountLabel">0</span>)</button>
+      </div>
+
+      <div class="topbar-actions">
+        <button class="btn btn-ok" id="btnMultiUpload">+ Multi-Upload Pics &amp; Fonts</button>
+        <button class="btn" id="btnDuplicatePic">Duplicate Pic</button>
+        <button class="btn" id="btnDuplicatePair">Duplicate Pic + Word</button>
+        <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
+      </div>
+    </div>
+
+    <!-- Drawer 1: Multi-Pic & Duplicate -->
+    <div id="drawer-multi" class="drawer-panel open">
+      <span class="ctrl">
+        <label>Active Sheet:</label>
+        <strong id="activeSheetTitle">-</strong>
+      </span>
+      <button class="btn" id="btnAddBlankSheet">+ New Blank A4 Sheet</button>
+      <button class="btn" id="btnResetSelectedPos">Reset Positions on Sheet</button>
+      <button class="btn" id="btnDeleteActiveBox">Delete Selected Box</button>
+      <input type="file" id="multiPicInput" accept="image/*" multiple style="display:none" />
+      <input type="file" id="singlePicInput" accept="image/*" style="display:none" />
+    </div>
+
+    <!-- Drawer 2: 52 Fonts & Curves -->
+    <div id="drawer-font" class="drawer-panel">
+      <span class="ctrl">
+        <label for="wordTextInput">Word:</label>
+        <input type="text" id="wordTextInput" placeholder="Edit selected word" />
+      </span>
+      <span class="ctrl">
+        <label for="fontSelect">Font (52):</label>
+        <select id="fontSelect"></select>
+      </span>
+      <span class="ctrl">
+        <label for="fontSizeSlider">Font Size:</label>
+        <input type="range" id="fontSizeSlider" min="18" max="140" value="58" />
+        <span id="fontSizeVal">58</span>
+      </span>
+      <span class="ctrl">
+        <label for="curveSelect">Shape:</label>
+        <select id="curveSelect">
+          <option value="straight">Straight</option>
+          <option value="arch">Semi-Circle Arch</option>
+          <option value="u-curve">Semi-Circle U-Curve</option>
+          <option value="circle">Full Round Circle</option>
+          <option value="wavy">Wavy</option>
+          <option value="ribbon">Ribbon Banner</option>
+          <option value="bridge">Bridge Peak</option>
+        </select>
+      </span>
+      <span class="ctrl">
+        <label for="curveAmount">Bend:</label>
+        <input type="range" id="curveAmount" min="-100" max="100" value="45" />
+        <span id="curveAmountVal">45</span>
+      </span>
+      <span class="ctrl">
+        <label for="strokeWidthRange">Edge Width:</label>
+        <input type="range" id="strokeWidthRange" min="1" max="6" step="0.5" value="2.5" />
+        <span id="strokeWidthVal">2.5</span>
+      </span>
+      <span class="ctrl">
+        <label for="textColorPicker">Outline Color:</label>
+        <input type="color" id="textColorPicker" value="#0f172a" />
+      </span>
+      <span class="ctrl">
+        <label><input type="checkbox" id="hollowTextCheck" checked /> Hollow Edge Font</label>
+      </span>
+      <span class="ctrl">
+        <label><input type="checkbox" id="dottedTextCheck" /> Dotted Edge</label>
+      </span>
+    </div>
+
+    <!-- Drawer 3: 50 Cute Outlines -->
+    <div id="drawer-outline" class="drawer-panel">
+      <span class="ctrl">
+        <label for="outlineVariantSelect">Cute Outline (1-50):</label>
+        <select id="outlineVariantSelect"></select>
+      </span>
+      <button class="btn" id="btnPrevVariant">&lt; Prev</button>
+      <button class="btn" id="btnNextVariant">Next &gt;</button>
+      <button class="btn btn-primary" id="btnOpenGallery">Browse All 50 Outlines</button>
+    </div>
+
+    <!-- Drawer 4: Borders & BG -->
+    <div id="drawer-style" class="drawer-panel">
+      <span class="ctrl">
+        <label for="borderStyleSelect">Border:</label>
+        <select id="borderStyleSelect">
+          <option value="none">None</option>
+          <option value="solid" selected>Solid</option>
+          <option value="dashed">Dashed</option>
+          <option value="dotted">Dotted</option>
+          <option value="double">Double</option>
+        </select>
+      </span>
+      <span class="ctrl">
+        <label for="borderWidthRange">Thickness:</label>
+        <input type="range" id="borderWidthRange" min="0" max="18" value="4" />
+      </span>
+      <span class="ctrl">
+        <label for="borderColorPicker">Border Color:</label>
+        <input type="color" id="borderColorPicker" value="#1e293b" />
+      </span>
+      <span class="ctrl">
+        <label for="bgColorPicker">Page BG:</label>
+        <input type="color" id="bgColorPicker" value="#ffffff" />
+      </span>
+      <span class="ctrl">
+        <label for="bgPatternSelect">BG Pattern:</label>
+        <select id="bgPatternSelect">
+          <option value="plain">Plain</option>
+          <option value="dots">Dot Grid</option>
+          <option value="lines">Ruled Lines</option>
+          <option value="grid">Graph Grid</option>
+        </select>
+      </span>
+    </div>
+
+    <!-- Drawer 5: School Logo -->
+    <div id="drawer-logo" class="drawer-panel">
+      <button class="btn" id="btnUploadLogo">Upload School Logo</button>
+      <button class="btn" id="btnClearLogo">Remove Logo</button>
+      <span class="ctrl">
+        <label for="logoScopeSelect">Show On:</label>
+        <select id="logoScopeSelect">
+          <option value="all">All A4 Pages</option>
+          <option value="selected">Selected Page Only</option>
+        </select>
+      </span>
+      <input type="file" id="logoFileInput" accept="image/*" style="display:none" />
+    </div>
+
+    <!-- Drawer 6: GitHub JSON Database Sync -->
+    <div id="drawer-github" class="drawer-panel">
+      <span class="ctrl">
+        <label>Repo:</label>
+        <code>digisuresh1-wq/School-flash-cards-db/data/database.json</code>
+      </span>
+      <button class="btn btn-primary" id="btnLoadGitHub">Load from GitHub DB</button>
+      <button class="btn btn-ok" id="btnSaveGitHub">Save All Sheets to GitHub DB</button>
+      <button class="btn" id="btnSetGitHubToken">Set / Change Token</button>
+      <span id="ghDbStatus" style="font-weight:600;color:var(--muted);">Ready</span>
+    </div>
+
+    <!-- Drawer 7: Sheets List -->
+    <div id="drawer-sheets" class="drawer-panel">
+      <div id="sheetsQuickList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+  </header>
+
+  <main id="sheetsContainer" class="sheets-container"></main>
+
+  <!-- 50 Outlines Visual Picker Modal -->
+  <div id="galleryModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span id="galleryTitle">50 Cute Outline Variations</span>
+        <button class="btn" id="btnCloseGallery">Close</button>
+      </div>
+      <div id="galleryGrid" class="modal-grid"></div>
+    </div>
+  </div>
+
+  <script>
+    const FONT_STYLES_52 = [
+      "Fredoka", "Bubblegum Sans", "Baloo 2", "Comic Neue", "Chewy", "Luckiest Guy",
+      "Titan One", "Patrick Hand", "Kalam", "Indie Flower", "Nunito", "Poppins",
+      "Montserrat", "Roboto Slab", "Playfair Display", "Arial Rounded MT Bold",
+      "Trebuchet MS", "Georgia", "Courier New", "Impact", "Verdana", "Tahoma",
+      "Garamond", "Palatino Linotype", "Lucida Console", "Comic Sans MS",
+      "Century Gothic", "Candara", "Franklin Gothic Medium", "Gill Sans",
+      "Segoe UI", "Calibri", "Cambria", "Consolas", "Book Antiqua",
+      "Rockwell", "Copperplate", "Brush Script MT", "Optima", "Futura",
+      "Baskerville", "Didot", "Avant Garde", "Corbel", "Constantia",
+      "Perpetua", "High Tower Text", "Tw Cen MT", "Berlin Sans FB",
+      "Chalkboard SE", "Marker Felt", "Bradley Hand"
+    ];
+
+    const OPPOSITE_ITEMS = [
+      { key: "elephant", word: "BIG" },
+      { key: "rat", word: "SMALL" },
+      { key: "coffee", word: "HOT" },
+      { key: "ice", word: "COLD" },
+      { key: "rabbit", word: "FAST" },
+      { key: "tortoise", word: "SLOW" },
+      { key: "boy", word: "HAPPY" },
+      { key: "girl", word: "SAD" },
+      { key: "sun", word: "DAY" },
+      { key: "moon", word: "NIGHT" },
+      { key: "cat_in", word: "IN" },
+      { key: "cat_out", word: "OUT" },
+      { key: "giraffe", word: "TALL" },
+      { key: "dog", word: "SHORT" },
+      { key: "window", word: "OPEN" },
+      { key: "door", word: "CLOSE" },
+      { key: "shirt", word: "CLEAN" },
+      { key: "shoe", word: "DIRTY" }
+    ];
+
+    const PHONICS_ITEMS = [
+      { key: "bat", word: "BAT" },
+      { key: "van", word: "VAN" },
+      { key: "fish", word: "FISH" },
+      { key: "kite", word: "KITE" },
+      { key: "tub", word: "TUB" },
+      { key: "apple", word: "APPLE" },
+      { key: "umbrella", word: "UMBRELLA" },
+      { key: "egg", word: "EGG" },
+      { key: "igloo", word: "IGLOO" },
+      { key: "octopus", word: "OCTOPUS" }
+    ];
+
+    const STAR_COLORS = [
+      "#fffbeb", "#fef2f2", "#eff6ff", "#ecfdf5", "#faf5ff",
+      "#fff7ed", "#f0fdfa", "#fdf2f8", "#f7fee7", "#f8fafc"
+    ];
+
+    function buildInitialSheets() {
+      const sheets = [];
+      let idCounter = 1;
+
+      const makeBox = (type, opts) => ({
+        id: "box_" + (idCounter++),
+        type,
+        x: opts.x,
+        y: opts.y,
+        w: opts.w,
+        h: opts.h,
+        rotate: opts.rotate || 0,
+        outlineKey: opts.outlineKey || "elephant",
+        variant: opts.variant || 1,
+        customImg: opts.customImg || null,
+        word: opts.word || "",
+        fontFamily: opts.fontFamily || "Fredoka",
+        fontSize: opts.fontSize || 58,
+        curve: opts.curve || "straight",
+        curveAmount: opts.curveAmount ?? 45,
+        strokeWidth: opts.strokeWidth ?? 2.5,
+        textColor: opts.textColor || "#0f172a",
+        hollow: opts.hollow ?? true,
+        dotted: opts.dotted ?? false
+      });
+
+      for (const item of OPPOSITE_ITEMS) {
+        sheets.push({
+          id: "sheet_" + idCounter++,
+          title: `${item.word} (${item.key})`,
+          bgColor: "#ffffff",
+          bgPattern: "plain",
+          borderStyle: "solid",
+          borderWidth: 4,
+          borderColor: "#1e293b",
+          boxes: [
+            makeBox("pic", { x: 240, y: 38, w: 320, h: 250, outlineKey: item.key, variant: 1 }),
+            makeBox("word", { x: 220, y: 305, w: 360, h: 115, word: item.word, fontSize: 64 })
+          ]
+        });
+      }
+
+      for (const sunWord of ["A", "AN"]) {
+        sheets.push({
+          id: "sheet_" + idCounter++,
+          title: `Sun ${sunWord}`,
+          bgColor: "#ffffff",
+          bgPattern: "plain",
+          borderStyle: "solid",
+          borderWidth: 4,
+          borderColor: "#1e293b",
+          boxes: [
+            makeBox("pic", { x: 250, y: 55, w: 300, h: 300, outlineKey: "sun", variant: 1 }),
+            makeBox("word", { x: 295, y: 155, w: 210, h: 100, word: sunWord, fontSize: 62 })
+          ]
+        });
+      }
+
+      for (const item of PHONICS_ITEMS) {
+        sheets.push({
+          id: "sheet_" + idCounter++,
+          title: item.word,
+          bgColor: "#ffffff",
+          bgPattern: "plain",
+          borderStyle: "solid",
+          borderWidth: 4,
+          borderColor: "#1e293b",
+          boxes: [
+            makeBox("pic", { x: 240, y: 38, w: 320, h: 250, outlineKey: item.key, variant: 1 }),
+            makeBox("word", { x: 210, y: 305, w: 380, h: 115, word: item.word, fontSize: 64 })
+          ]
+        });
+      }
+
+      for (let setNum = 1; setNum <= 2; setNum++) {
+        for (let n = 1; n <= 10; n++) {
+          sheets.push({
+            id: "sheet_" + idCounter++,
+            title: `Star ${n} (Set ${setNum})`,
+            bgColor: STAR_COLORS[(n - 1) % STAR_COLORS.length],
+            bgPattern: "plain",
+            borderStyle: "solid",
+            borderWidth: 4,
+            borderColor: "#1e293b",
+            boxes: [
+              makeBox("pic", { x: 245, y: 50, w: 310, h: 270, outlineKey: "star", variant: n }),
+              makeBox("word", { x: 310, y: 150, w: 180, h: 90, word: String(n), fontSize: 62 })
+            ]
+          });
+        }
+      }
+
+      return sheets;
+    }
+
+    const state = {
+      sheets: buildInitialSheets(),
+      activeSheetIndex: 0,
+      selectedBoxId: null,
+      logoDataUrl: null,
+      logoScope: "all",
+      uploadTargetBoxId: null,
+      interaction: null
+    };
+
+    function renderCuteOutlineSVG(key, variant = 1) {
+      const v = Math.max(1, Math.min(50, Number(variant) || 1));
+      const pose = Math.floor((v - 1) / 10);
+      const styleIdx = (v - 1) % 10;
+
+      const dashMap = ["", "5,5", "10,6", "", "", "3,3", "8,4,2,4", "", "6,4", ""];
+      const strokeWMap = [2.6, 2.2, 2.4, 3.2, 3.8, 1.8, 2.5, 2.8, 2.6, 2.4];
+      const dashAttr = dashMap[styleIdx] ? `stroke-dasharray="${dashMap[styleIdx]}"` : "";
+      const sw = strokeWMap[styleIdx];
+
+      const poseOffsetY = [0, -6, 5, -4, 0][pose];
+      const tiltAngle = [0, -4, 4, -2, 2][pose];
+
+      const cuteEyes = `
+        <circle cx="-16" cy="-6" r="6.5" fill="#ffffff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+        <circle cx="16" cy="-6" r="6.5" fill="#ffffff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+        <circle cx="-15" cy="-5" r="3" fill="#000"/>
+        <circle cx="17" cy="-5" r="3" fill="#000"/>
+        <circle cx="-16.5" cy="-6.8" r="1.1" fill="#fff"/>
+        <circle cx="15.5" cy="-6.8" r="1.1" fill="#fff"/>
+        <path d="M -7 6 Q 0 13 7 6" fill="none" stroke="#000" stroke-width="${sw}" stroke-linecap="round" ${dashAttr}/>
+      `;
+
+      const accessories =
+        pose === 3
+          ? `<polygon points="-14,-44 0,-60 14,-44" fill="none" stroke="#000" stroke-width="${sw}" ${dashAttr}/>`
+          : pose === 4
+          ? `<circle cx="38" cy="-42" r="7" fill="none" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+             <path d="M -42 -36 C -48 -44, -36 -48, -36 -38 C -36 -48, -24 -44, -30 -36 Z" fill="none" stroke="#000" stroke-width="${sw}" ${dashAttr}/>`
+          : "";
+
+      let characterBody = "";
+      switch (key) {
+        case "elephant":
+          characterBody = `
+            <ellipse cx="-42" cy="-6" rx="22" ry="30" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <ellipse cx="42" cy="-6" rx="22" ry="30" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <ellipse cx="0" cy="28" rx="44" ry="34" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <circle cx="0" cy="-6" r="30" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <path d="M 4 2 C 20 6, 24 28, 12 34 C 5 37, 2 30, 8 27" fill="none" stroke="#000" stroke-width="${sw + 0.8}" stroke-linecap="round" ${dashAttr}/>
+            ${cuteEyes}
+          `;
+          break;
+        case "rat":
+          characterBody = `
+            <circle cx="-26" cy="-30" r="15" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <circle cx="26" cy="-30" r="15" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <ellipse cx="0" cy="24" rx="34" ry="28" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <circle cx="0" cy="-8" r="25" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <path d="M 32 34 Q 58 26 52 6" fill="none" stroke="#000" stroke-width="${sw}" stroke-linecap="round" ${dashAttr}/>
+            ${cuteEyes}
+          `;
+          break;
+        case "sun":
+          characterBody = `
+            <circle cx="0" cy="0" r="34" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            ${Array.from({ length: 12 }, (_, i) => {
+              const ang = (i * 30 * Math.PI) / 180;
+              const x1 = Math.cos(ang) * 40;
+              const y1 = Math.sin(ang) * 40;
+              const x2 = Math.cos(ang) * 54;
+              const y2 = Math.sin(ang) * 54;
+              return `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#000" stroke-width="${sw}" stroke-linecap="round" ${dashAttr}/>`;
+            }).join("")}
+            ${cuteEyes}
+          `;
+          break;
+        case "star":
+          characterBody = `
+            <polygon points="0,-54 15,-18 54,-16 24,9 34,46 0,25 -34,46 -24,9 -54,-16 -15,-18" fill="none" stroke="#000" stroke-width="${sw + 0.6}" stroke-linejoin="round" ${dashAttr}/>
+          `;
+          break;
+        default:
+          characterBody = `
+            <circle cx="0" cy="-6" r="34" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            <rect x="-26" y="24" width="52" height="32" rx="12" fill="#fff" stroke="#000" stroke-width="${sw}" ${dashAttr}/>
+            ${cuteEyes}
+          `;
+          break;
+      }
+
+      let frameOverlay = "";
+      if (styleIdx === 3) {
+        frameOverlay = `<rect x="-86" y="-66" width="172" height="132" rx="10" fill="none" stroke="#000" stroke-width="1.4"/>`;
+      } else if (styleIdx === 7) {
+        frameOverlay = `<circle cx="0" cy="0" r="76" fill="none" stroke="#000" stroke-width="1.4" stroke-dasharray="4,4"/>`;
+      } else if (styleIdx === 9) {
+        frameOverlay = `<rect x="-88" y="-68" width="176" height="136" rx="18" fill="none" stroke="#000" stroke-width="1.6"/>`;
+      }
+
+      return `
+        <svg viewBox="-100 -80 200 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <g transform="translate(0, ${poseOffsetY}) rotate(${tiltAngle})">
+            ${characterBody}
+            ${accessories}
+          </g>
+          ${frameOverlay}
+        </svg>
+      `;
+    }
+
+    function renderWordSVG(box) {
+      const text = box.word || "";
+      const font = box.fontFamily || "Fredoka";
+      const sw = Number(box.strokeWidth) || 2.5;
+      const color = box.textColor || "#0f172a";
+      const fill = box.hollow ? "none" : color;
+      const dash = box.dotted ? `stroke-dasharray="${Math.max(3, sw * 2)},${Math.max(2, sw * 1.5)}"` : "";
+      const bend = Number(box.curveAmount ?? 45);
+      const curve = box.curve || "straight";
+
+      const vbW = Math.max(120, Math.round(box.w));
+      const vbH = Math.max(50, Math.round(box.h));
+      const fSize = Math.max(18, Math.min(220, Number(box.fontSize) || Math.round(vbH * 0.62)));
+
+      if (curve === "straight") {
+        return `
+          <svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="${vbW / 2}" y="${vbH * 0.72}" text-anchor="middle"
+              font-family="'${font}', sans-serif" font-weight="800" font-size="${fSize}"
+              fill="${fill}" stroke="${color}" stroke-width="${sw}" ${dash}>${escapeXml(text)}</text>
+          </svg>
+        `;
+      }
+
+      const pathId = "path_" + box.id;
+      let dPath = `M 20 ${vbH * 0.7} Q ${vbW / 2} ${vbH * 0.15} ${vbW - 20} ${vbH * 0.7}`;
+      if (curve === "arch") {
+        const ctrlY = vbH * 0.75 - bend * 0.65;
+        dPath = `M 20 ${vbH * 0.8} Q ${vbW / 2} ${ctrlY} ${vbW - 20} ${vbH * 0.8}`;
+      } else if (curve === "u-curve") {
+        const ctrlY = vbH * 0.3 + Math.abs(bend) * 0.65;
+        dPath = `M 20 ${vbH * 0.25} Q ${vbW / 2} ${ctrlY} ${vbW - 20} ${vbH * 0.25}`;
+      } else if (curve === "circle") {
+        const rx = Math.max(40, vbW * 0.34);
+        const ry = Math.max(25, vbH * 0.36);
+        const cx = vbW / 2;
+        const cy = vbH / 2;
+        dPath = `M ${cx - rx} ${cy} A ${rx} ${ry} 0 1 1 ${cx + rx} ${cy} A ${rx} ${ry} 0 1 1 ${cx - rx} ${cy}`;
+      } else if (curve === "wavy") {
+        const amp = bend * 0.35;
+        dPath = `M 15 ${vbH * 0.55} Q ${vbW * 0.28} ${vbH * 0.55 - amp} ${vbW / 2} ${vbH * 0.55} T ${vbW - 15} ${vbH * 0.55}`;
+      } else if (curve === "ribbon" || curve === "bridge") {
+        const peakY = vbH * 0.65 - bend * 0.55;
+        dPath = `M 20 ${vbH * 0.78} L ${vbW / 2} ${peakY} L ${vbW - 20} ${vbH * 0.78}`;
+      }
+
+      return `
+        <svg viewBox="0 0 ${vbW} ${vbH}" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <path id="${pathId}" d="${dPath}" fill="none" />
+          </defs>
+          <text font-family="'${font}', sans-serif" font-weight="800" font-size="${Math.max(16, fSize - 4)}"
+            fill="${fill}" stroke="${color}" stroke-width="${sw}" ${dash}>
+            <textPath href="#${pathId}" startOffset="50%" text-anchor="middle">${escapeXml(text)}</textPath>
+          </text>
+        </svg>
+      `;
+    }
+
+    function escapeXml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getPatternStyle(sheet) {
+      if (sheet.bgPattern === "dots") return "radial-gradient(#cbd5e1 1.2px, transparent 1.2px)";
+      if (sheet.bgPattern === "lines") return "repeating-linear-gradient(to bottom, transparent 0 27px, #e2e8f0 28px)";
+      if (sheet.bgPattern === "grid") return "linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)";
+      return "none";
+    }
+
+    function updateBoxDOM(boxEl, box) {
+      boxEl.style.left = box.x + "px";
+      boxEl.style.top = box.y + "px";
+      boxEl.style.width = box.w + "px";
+      boxEl.style.height = box.h + "px";
+      boxEl.style.transform = `rotate(${box.rotate || 0}deg)`;
+      if (box.type === "word") {
+        const inner = boxEl.querySelector(".box-inner");
+        if (inner) inner.innerHTML = renderWordSVG(box);
+      }
+    }
+
+    function renderAll() {
+      const container = document.getElementById("sheetsContainer");
+      container.innerHTML = "";
+
+      document.getElementById("sheetCountLabel").textContent = state.sheets.length;
+      const activeSheet = state.sheets[state.activeSheetIndex] || state.sheets[0];
+      document.getElementById("activeSheetTitle").textContent = activeSheet ? activeSheet.title : "-";
+
+      renderSheetsQuickList();
+
+      state.sheets.forEach((sheet, sIdx) => {
+        const sheetEl = document.createElement("section");
+        sheetEl.className = "a4-sheet" + (sIdx === state.activeSheetIndex ? " selected-sheet" : "");
+        sheetEl.style.backgroundColor = sheet.bgColor;
+        sheetEl.style.backgroundImage = getPatternStyle(sheet);
+        sheetEl.style.backgroundSize =
+          sheet.bgPattern === "dots" ? "18px 18px" :
+          sheet.bgPattern === "grid" ? "24px 24px" : "auto";
+        sheetEl.style.border =
+          sheet.borderStyle === "none"
+            ? "none"
+            : `${sheet.borderWidth}px ${sheet.borderStyle} ${sheet.borderColor}`;
+
+        sheetEl.addEventListener("pointerdown", () => {
+          if (state.activeSheetIndex !== sIdx) {
+            state.activeSheetIndex = sIdx;
+            document.querySelectorAll(".a4-sheet").forEach((el, i) => {
+              el.classList.toggle("selected-sheet", i === sIdx);
+            });
+            document.getElementById("activeSheetTitle").textContent = sheet.title;
+            syncControlsToSelection();
+          }
+        });
+
+        const toolbar = document.createElement("div");
+        toolbar.className = "sheet-toolbar";
+        toolbar.innerHTML = `
+          <strong>${sIdx + 1}. ${escapeXml(sheet.title)}</strong>
+          <button class="mini-btn" data-action="add-pic">+ Upload Pic</button>
+          <button class="mini-btn" data-action="add-word">+ Word</button>
+          <button class="mini-btn" data-action="dup-sheet">Clone Sheet</button>
+        `;
+        toolbar.querySelector('[data-action="add-pic"]').onclick = (e) => {
+          e.stopPropagation();
+          state.activeSheetIndex = sIdx;
+          state.uploadTargetBoxId = null;
+          document.getElementById("singlePicInput").click();
+        };
+        toolbar.querySelector('[data-action="add-word"]').onclick = (e) => {
+          e.stopPropagation();
+          state.activeSheetIndex = sIdx;
+          const newBox = {
+            id: "box_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+            type: "word",
+            x: 240,
+            y: 330,
+            w: 320,
+            h: 100,
+            rotate: 0,
+            word: "NEW WORD",
+            fontFamily: "Fredoka",
+            fontSize: 58,
+            curve: "straight",
+            curveAmount: 45,
+            strokeWidth: 2.5,
+            textColor: "#0f172a",
+            hollow: true,
+            dotted: false
+          };
+          sheet.boxes.push(newBox);
+          state.selectedBoxId = newBox.id;
+          renderAll();
+        };
+        toolbar.querySelector('[data-action="dup-sheet"]').onclick = (e) => {
+          e.stopPropagation();
+          const clone = JSON.parse(JSON.stringify(sheet));
+          clone.id = "sheet_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5);
+          clone.title = sheet.title + " (Copy)";
+          clone.boxes.forEach((b, idx) => {
+            b.id = "box_" + Date.now() + "_" + idx + "_" + Math.random().toString(36).slice(2, 5);
+          });
+          state.sheets.splice(sIdx + 1, 0, clone);
+          state.activeSheetIndex = sIdx + 1;
+          renderAll();
+        };
+        sheetEl.appendChild(toolbar);
+
+        if (state.logoDataUrl) {
+          const showLogo = state.logoScope === "all" || sIdx === state.activeSheetIndex;
+          if (showLogo) {
+            const logoImg = document.createElement("img");
+            logoImg.src = state.logoDataUrl;
+            logoImg.alt = "School Logo";
+            logoImg.className = "sheet-logo";
+            sheetEl.appendChild(logoImg);
+          }
+        }
+
+        sheet.boxes.forEach((box) => {
+          const boxEl = document.createElement("div");
+          boxEl.className = "canvas-box" + (box.id === state.selectedBoxId ? " active-box" : "");
+          boxEl.dataset.boxId = box.id;
+          boxEl.style.left = box.x + "px";
+          boxEl.style.top = box.y + "px";
+          boxEl.style.width = box.w + "px";
+          boxEl.style.height = box.h + "px";
+          boxEl.style.transform = `rotate(${box.rotate || 0}deg)`;
+
+          const inner = document.createElement("div");
+          inner.className = "box-inner";
+          if (box.type === "pic") {
+            if (box.customImg) {
+              inner.innerHTML = `<img src="${box.customImg}" alt="Uploaded Picture" draggable="false" />`;
+            } else {
+              inner.innerHTML = renderCuteOutlineSVG(box.outlineKey, box.variant);
+            }
+          } else {
+            inner.innerHTML = renderWordSVG(box);
+          }
+          boxEl.appendChild(inner);
+
+          const rotBtn = document.createElement("div");
+          rotBtn.className = "rotate-handle";
+          rotBtn.title = "Drag to Rotate (Double-click to reset 0°)";
+          rotBtn.textContent = "↻";
+          rotBtn.addEventListener("pointerdown", (e) => startRotate(e, sIdx, box, boxEl));
+          rotBtn.addEventListener("dblclick", (e) => {
+            e.stopPropagation();
+            box.rotate = 0;
+            updateBoxDOM(boxEl, box);
+          });
+          boxEl.appendChild(rotBtn);
+
+          const quickBar = document.createElement("div");
+          quickBar.className = "box-quick-bar";
+          const dupBtn = document.createElement("button");
+          dupBtn.className = "mini-btn";
+          dupBtn.textContent = "Duplicate";
+          dupBtn.onclick = (e) => {
+            e.stopPropagation();
+            duplicateBox(sIdx, box.id, false);
+          };
+          quickBar.appendChild(dupBtn);
+
+          if (box.type === "pic") {
+            const upBtn = document.createElement("button");
+            upBtn.className = "mini-btn";
+            upBtn.textContent = "Replace Pic";
+            upBtn.onclick = (e) => {
+              e.stopPropagation();
+              state.activeSheetIndex = sIdx;
+              state.uploadTargetBoxId = box.id;
+              document.getElementById("singlePicInput").click();
+            };
+            quickBar.appendChild(upBtn);
+          }
+          boxEl.appendChild(quickBar);
+
+          ["nw", "ne", "sw", "se"].forEach((corner) => {
+            const h = document.createElement("div");
+            h.className = `resize-handle handle-${corner}`;
+            h.addEventListener("pointerdown", (e) => startResize(e, sIdx, box, boxEl, corner));
+            boxEl.appendChild(h);
+          });
+
+          boxEl.addEventListener("pointerdown", (e) => {
+            if (
+              e.target.classList.contains("resize-handle") ||
+              e.target.classList.contains("rotate-handle") ||
+              e.target.classList.contains("mini-btn")
+            ) {
+              return;
+            }
+            e.stopPropagation();
+            selectBoxWithoutRerender(sIdx, box.id, boxEl);
+            startDrag(e, sIdx, box, boxEl);
+          });
+
+          sheetEl.appendChild(boxEl);
+        });
+
+        const cp = document.createElement("div");
+        cp.className = "copyright-badge";
+        cp.textContent = "copyrights@Sureshkumar Avula";
+        sheetEl.appendChild(cp);
+
+        container.appendChild(sheetEl);
+      });
+    }
+
+    function selectBoxWithoutRerender(sIdx, boxId, boxEl) {
+      state.activeSheetIndex = sIdx;
+      state.selectedBoxId = boxId;
+      document.querySelectorAll(".a4-sheet").forEach((el, i) => {
+        el.classList.toggle("selected-sheet", i === sIdx);
+      });
+      document.querySelectorAll(".canvas-box").forEach((el) => {
+        el.classList.toggle("active-box", el === boxEl);
+      });
+      const activeSheet = state.sheets[sIdx];
+      if (activeSheet) {
+        document.getElementById("activeSheetTitle").textContent = activeSheet.title;
+      }
+      syncControlsToSelection();
+    }
+
+    function renderSheetsQuickList() {
+      const listEl = document.getElementById("sheetsQuickList");
+      listEl.innerHTML = "";
+      state.sheets.forEach((sh, idx) => {
+        const b = document.createElement("button");
+        b.className = "mini-btn";
+        b.style.background = idx === state.activeSheetIndex ? "var(--accent-soft)" : "#fff";
+        b.textContent = `${idx + 1}. ${sh.title}`;
+        b.onclick = () => {
+          state.activeSheetIndex = idx;
+          renderAll();
+          const el = document.querySelectorAll(".a4-sheet")[idx];
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+        listEl.appendChild(b);
+      });
+    }
+
+    function startDrag(e, sIdx, box, boxEl) {
+      e.preventDefault();
+      state.interaction = {
+        mode: "drag",
+        sIdx,
+        box,
+        boxEl,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: box.x,
+        origY: box.y
+      };
+    }
+
+    function startResize(e, sIdx, box, boxEl, corner) {
+      e.preventDefault();
+      e.stopPropagation();
+      state.interaction = {
+        mode: "resize",
+        sIdx,
+        box,
+        boxEl,
+        corner,
+        startX: e.clientX,
+        startY: e.clientY,
+        origX: box.x,
+        origY: box.y,
+        origW: box.w,
+        origH: box.h,
+        origFontSize: box.fontSize || 58
+      };
+    }
+
+    function startRotate(e, sIdx, box, boxEl) {
+      e.preventDefault();
+      e.stopPropagation();
+      const rect = boxEl.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      state.interaction = {
+        mode: "rotate",
+        sIdx,
+        box,
+        boxEl,
+        cx,
+        cy
+      };
+    }
+
+    window.addEventListener("pointermove", (e) => {
+      const it = state.interaction;
+      if (!it) return;
+
+      if (it.mode === "drag") {
+        it.box.x = Math.round(it.origX + (e.clientX - it.startX));
+        it.box.y = Math.round(it.origY + (e.clientY - it.startY));
+        updateBoxDOM(it.boxEl, it.box);
+      } else if (it.mode === "resize") {
+        const dx = e.clientX - it.startX;
+        const dy = e.clientY - it.startY;
+
+        const signedX = it.corner.includes("w") ? -dx : dx;
+        const signedY = it.corner.includes("n") ? -dy : dy;
+
+        const newW = Math.max(45, Math.round(it.origW + signedX));
+        const newH = Math.max(35, Math.round(it.origH + signedY));
+
+        if (it.corner.includes("w")) {
+          it.box.x = Math.round(it.origX + (it.origW - newW));
+        }
+        if (it.corner.includes("n")) {
+          it.box.y = Math.round(it.origY + (it.origH - newH));
+        }
+
+        it.box.w = newW;
+        it.box.h = newH;
+
+        if (it.box.type === "word") {
+          const scaleRatio = newH / Math.max(35, it.origH);
+          it.box.fontSize = Math.max(18, Math.min(180, Math.round(it.origFontSize * scaleRatio)));
+          document.getElementById("fontSizeSlider").value = Math.min(140, it.box.fontSize);
+          document.getElementById("fontSizeVal").textContent = it.box.fontSize;
+        }
+
+        updateBoxDOM(it.boxEl, it.box);
+      } else if (it.mode === "rotate") {
+        const angleRad = Math.atan2(e.clientY - it.cy, e.clientX - it.cx);
+        let deg = Math.round((angleRad * 180) / Math.PI) + 90;
+        if (e.shiftKey) deg = Math.round(deg / 15) * 15;
+        it.box.rotate = ((deg % 360) + 360) % 360;
+        updateBoxDOM(it.boxEl, it.box);
+      }
+    });
+
+    window.addEventListener("pointerup", () => {
+      state.interaction = null;
+    });
+
+    function duplicateBox(sIdx, boxId, includePairedWord) {
+      const sheet = state.sheets[sIdx];
+      if (!sheet) return;
+      const srcIndex = sheet.boxes.findIndex((b) => b.id === boxId);
+      if (srcIndex === -1) return;
+      const srcBox = sheet.boxes[srcIndex];
+
+      const cloned = JSON.parse(JSON.stringify(srcBox));
+      cloned.id = "box_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6);
+      cloned.x = srcBox.x + 28;
+      cloned.y = srcBox.y + 28;
+      sheet.boxes.push(cloned);
+      state.selectedBoxId = cloned.id;
+
+      if (includePairedWord) {
+        const nextWord = sheet.boxes.find((b, i) => i > srcIndex && b.type === "word");
+        if (nextWord) {
+          const wClone = JSON.parse(JSON.stringify(nextWord));
+          wClone.id = "box_" + Date.now() + "_w_" + Math.random().toString(36).slice(2, 6);
+          wClone.x = nextWord.x + 28;
+          wClone.y = nextWord.y + 28;
+          sheet.boxes.push(wClone);
+        }
+      }
+      renderAll();
+    }
+
+    function getSelectedBox() {
+      const sheet = state.sheets[state.activeSheetIndex];
+      if (!sheet) return null;
+      return sheet.boxes.find((b) => b.id === state.selectedBoxId) || sheet.boxes.find((b) => b.type === "word") || sheet.boxes[0] || null;
+    }
+
+    function syncControlsToSelection() {
+      const box = getSelectedBox();
+      if (!box) return;
+      if (box.word !== undefined) document.getElementById("wordTextInput").value = box.word;
+      if (box.fontFamily) document.getElementById("fontSelect").value = box.fontFamily;
+      if (box.fontSize !== undefined) {
+        document.getElementById("fontSizeSlider").value = Math.min(140, box.fontSize);
+        document.getElementById("fontSizeVal").textContent = box.fontSize;
+      }
+      if (box.curve) document.getElementById("curveSelect").value = box.curve;
+      if (box.curveAmount !== undefined) {
+        document.getElementById("curveAmount").value = box.curveAmount;
+        document.getElementById("curveAmountVal").textContent = box.curveAmount;
+      }
+      if (box.strokeWidth !== undefined) {
+        document.getElementById("strokeWidthRange").value = box.strokeWidth;
+        document.getElementById("strokeWidthVal").textContent = box.strokeWidth;
+      }
+      if (box.textColor) document.getElementById("textColorPicker").value = box.textColor;
+      if (box.hollow !== undefined) document.getElementById("hollowTextCheck").checked = box.hollow;
+      if (box.dotted !== undefined) document.getElementById("dottedTextCheck").checked = box.dotted;
+      if (box.variant !== undefined) document.getElementById("outlineVariantSelect").value = box.variant;
+    }
+
+    const fontSel = document.getElementById("fontSelect");
+    FONT_STYLES_52.forEach((f) => {
+      const opt = document.createElement("option");
+      opt.value = f;
+      opt.textContent = f;
+      fontSel.appendChild(opt);
+    });
+
+    const varSel = document.getElementById("outlineVariantSelect");
+    for (let i = 1; i <= 50; i++) {
+      const opt = document.createElement("option");
+      opt.value = i;
+      opt.textContent = `Outline #${i}`;
+      varSel.appendChild(opt);
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const targetId = btn.dataset.drawer;
+        document.querySelectorAll(".drawer-panel").forEach((p) => {
+          p.classList.toggle("open", p.id === targetId);
+        });
+      });
+    });
+
+    document.getElementById("wordTextInput").addEventListener("input", (e) => {
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.word = e.target.value;
+        renderAll();
+      }
+    });
+
+    fontSel.addEventListener("change", () => {
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.fontFamily = fontSel.value;
+        renderAll();
+      }
+    });
+
+    document.getElementById("fontSizeSlider").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      document.getElementById("fontSizeVal").textContent = val;
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.fontSize = val;
+        renderAll();
+      }
+    });
+
+    document.getElementById("curveSelect").addEventListener("change", (e) => {
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.curve = e.target.value;
+        renderAll();
+      }
+    });
+
+    document.getElementById("curveAmount").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      document.getElementById("curveAmountVal").textContent = val;
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.curveAmount = val;
+        renderAll();
+      }
+    });
+
+    document.getElementById("strokeWidthRange").addEventListener("input", (e) => {
+      const val = Number(e.target.value);
+      document.getElementById("strokeWidthVal").textContent = val;
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.strokeWidth = val;
+        renderAll();
+      }
+    });
+
+    document.getElementById("textColorPicker").addEventListener("input", (e) => {
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.textColor = e.target.value;
+        renderAll();
+      }
+    });
+
+    document.getElementById("hollowTextCheck").addEventListener("change", (e) => {
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.hollow = e.target.checked;
+        renderAll();
+      }
+    });
+
+    document.getElementById("dottedTextCheck").addEventListener("change", (e) => {
+      const box = getSelectedBox();
+      if (box && box.type === "word") {
+        box.dotted = e.target.checked;
+        renderAll();
+      }
+    });
+
+    function setVariantOnSelectedPic(newVar) {
+      const clamped = Math.max(1, Math.min(50, newVar));
+      const sheet = state.sheets[state.activeSheetIndex];
+      const picBox =
+        (sheet && sheet.boxes.find((b) => b.id === state.selectedBoxId && b.type === "pic")) ||
+        (sheet && sheet.boxes.find((b) => b.type === "pic"));
+      if (picBox) {
+        picBox.customImg = null;
+        picBox.variant = clamped;
+        varSel.value = clamped;
+        renderAll();
+      }
+    }
+
+    varSel.addEventListener("change", (e) => setVariantOnSelectedPic(Number(e.target.value)));
+    document.getElementById("btnPrevVariant").onclick = () => setVariantOnSelectedPic((Number(varSel.value) || 1) - 1);
+    document.getElementById("btnNextVariant").onclick = () => setVariantOnSelectedPic((Number(varSel.value) || 1) + 1);
+
+    document.getElementById("btnOpenGallery").onclick = () => {
+      const sheet = state.sheets[state.activeSheetIndex];
+      const picBox =
+        (sheet && sheet.boxes.find((b) => b.id === state.selectedBoxId && b.type === "pic")) ||
+        (sheet && sheet.boxes.find((b) => b.type === "pic"));
+      if (!picBox) return;
+
+      const grid = document.getElementById("galleryGrid");
+      grid.innerHTML = "";
+      document.getElementById("galleryTitle").textContent = `50 Cute Outlines — ${picBox.outlineKey || "Item"}`;
+
+      for (let i = 1; i <= 50; i++) {
+        const tile = document.createElement("div");
+        tile.className = "variant-tile" + (picBox.variant === i && !picBox.customImg ? " picked" : "");
+        tile.innerHTML = `${renderCuteOutlineSVG(picBox.outlineKey || "elephant", i)}<div>#${i}</div>`;
+        tile.onclick = () => {
+          picBox.customImg = null;
+          picBox.variant = i;
+          varSel.value = i;
+          renderAll();
+          document.getElementById("galleryModal").classList.remove("open");
+        };
+        grid.appendChild(tile);
+      }
+
+      document.getElementById("galleryModal").classList.add("open");
+    };
+
+    document.getElementById("btnCloseGallery").onclick = () => {
+      document.getElementById("galleryModal").classList.remove("open");
+    };
+
+    document.getElementById("btnMultiUpload").onclick = () => {
+      document.getElementById("multiPicInput").click();
+    };
+
+    document.getElementById("multiPicInput").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const sheet = state.sheets[state.activeSheetIndex];
+      if (!sheet) return;
+
+      const cols = Math.min(4, Math.max(2, Math.ceil(Math.sqrt(files.length))));
+      const cellW = Math.floor(720 / cols);
+      const cellH = 190;
+
+      files.forEach((file, idx) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          const col = idx % cols;
+          const row = Math.floor(idx / cols);
+          const x = 45 + col * cellW;
+          const y = 40 + row * (cellH + 55);
+
+          const baseName = file.name.replace(/\.[^/.]+$/, "").toUpperCase().slice(0, 14) || `WORD ${idx + 1}`;
+
+          sheet.boxes.push({
+            id: "box_" + Date.now() + "_p_" + idx + "_" + Math.random().toString(36).slice(2, 5),
+            type: "pic",
+            x,
+            y,
+            w: Math.min(180, cellW - 24),
+            h: 120,
+            rotate: 0,
+            customImg: dataUrl
+          });
+
+          sheet.boxes.push({
+            id: "box_" + Date.now() + "_w_" + idx + "_" + Math.random().toString(36).slice(2, 5),
+            type: "word",
+            x,
+            y: y + 126,
+            w: Math.min(190, cellW - 20),
+            h: 56,
+            rotate: 0,
+            word: baseName,
+            fontFamily: "Fredoka",
+            fontSize: 34,
+            curve: "straight",
+            curveAmount: 45,
+            strokeWidth: 2.2,
+            textColor: "#0f172a",
+            hollow: true,
+            dotted: false
+          });
+
+          renderAll();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = "";
+    });
+
+    document.getElementById("singlePicInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const sheet = state.sheets[state.activeSheetIndex];
+      if (!sheet) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        if (state.uploadTargetBoxId) {
+          const target = sheet.boxes.find((b) => b.id === state.uploadTargetBoxId);
+          if (target) target.customImg = dataUrl;
+        } else {
+          const newPic = {
+            id: "box_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+            type: "pic",
+            x: 250,
+            y: 60,
+            w: 280,
+            h: 220,
+            rotate: 0,
+            customImg: dataUrl
+          };
+          sheet.boxes.push(newPic);
+          state.selectedBoxId = newPic.id;
+        }
+        state.uploadTargetBoxId = null;
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnDuplicatePic").onclick = () => {
+      const box = getSelectedBox();
+      if (box) duplicateBox(state.activeSheetIndex, box.id, false);
+    };
+
+    document.getElementById("btnDuplicatePair").onclick = () => {
+      const box = getSelectedBox();
+      if (box) duplicateBox(state.activeSheetIndex, box.id, true);
+    };
+
+    document.getElementById("btnAddBlankSheet").onclick = () => {
+      const newSheet = {
+        id: "sheet_" + Date.now(),
+        title: `Custom Sheet ${state.sheets.length + 1}`,
+        bgColor: "#ffffff",
+        bgPattern: "plain",
+        borderStyle: "solid",
+        borderWidth: 4,
+        borderColor: "#1e293b",
+        boxes: []
+      };
+      state.sheets.push(newSheet);
+      state.activeSheetIndex = state.sheets.length - 1;
+      renderAll();
+    };
+
+    document.getElementById("btnResetSelectedPos").onclick = () => {
+      const sheet = state.sheets[state.activeSheetIndex];
+      if (!sheet) return;
+      sheet.boxes.forEach((b, i) => {
+        b.rotate = 0;
+        if (b.type === "pic") {
+          b.x = 240 + i * 10;
+          b.y = 40 + i * 10;
+          b.w = 320;
+          b.h = 250;
+        } else {
+          b.x = 220;
+          b.y = 305;
+          b.w = 360;
+          b.h = 115;
+          b.fontSize = 64;
+        }
+      });
+      renderAll();
+    };
+
+    document.getElementById("btnDeleteActiveBox").onclick = () => {
+      const sheet = state.sheets[state.activeSheetIndex];
+      if (!sheet || !state.selectedBoxId) return;
+      sheet.boxes = sheet.boxes.filter((b) => b.id !== state.selectedBoxId);
+      state.selectedBoxId = null;
+      renderAll();
+    };
+
+    ["borderStyleSelect", "borderWidthRange", "borderColorPicker", "bgColorPicker", "bgPatternSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", () => {
+        const sheet = state.sheets[state.activeSheetIndex];
+        if (!sheet) return;
+        sheet.borderStyle = document.getElementById("borderStyleSelect").value;
+        sheet.borderWidth = Number(document.getElementById("borderWidthRange").value);
+        sheet.borderColor = document.getElementById("borderColorPicker").value;
+        sheet.bgColor = document.getElementById("bgColorPicker").value;
+        sheet.bgPattern = document.getElementById("bgPatternSelect").value;
+        renderAll();
+      });
+    });
+
+    document.getElementById("btnUploadLogo").onclick = () => document.getElementById("logoFileInput").click();
+    document.getElementById("logoFileInput").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.logoDataUrl = ev.target.result;
+        renderAll();
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btnClearLogo").onclick = () => {
+      state.logoDataUrl = null;
+      renderAll();
+    };
+
+    document.getElementById("logoScopeSelect").addEventListener("change", (e) => {
+      state.logoScope = e.target.value;
+      renderAll();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "d") {
+        e.preventDefault();
+        const box = getSelectedBox();
+        if (box) duplicateBox(state.activeSheetIndex, box.id, false);
+      }
+    });
+
+    // GitHub JSON Database Integration (digisuresh1-wq/School-flash-cards-db)
+    const GH_DB = {
+      owner: "digisuresh1-wq",
+      repo: "School-flash-cards-db",
+      path: "data/database.json",
+      branch: "main"
+    };
+
+    function setGhStatus(msg, isError = false) {
+      const el = document.getElementById("ghDbStatus");
+      if (!el) return;
+      el.textContent = msg;
+      el.style.color = isError ? "#dc2626" : "#059669";
+    }
+
+    function getGitHubToken(forcePrompt = false) {
+      let token = localStorage.getItem("gh_flashcard_db_token") || "";
+      if (!token || forcePrompt) {
+        const entered = prompt("Paste your Fine-Grained GitHub Token (stored only in this browser):", token);
+        if (entered && entered.trim()) {
+          token = entered.trim();
+          localStorage.setItem("gh_flashcard_db_token", token);
+        }
+      }
+      return token.trim();
+    }
+
+    async function loadSheetsFromGitHub() {
+      try {
+        setGhStatus("Loading from GitHub...");
+        const rawUrl = `https://raw.githubusercontent.com/${GH_DB.owner}/${GH_DB.repo}/${GH_DB.branch}/${GH_DB.path}?t=${Date.now()}`;
+        const res = await fetch(rawUrl);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const db = await res.json();
+
+        if (Array.isArray(db.sheets) && db.sheets.length > 0) {
+          state.sheets = db.sheets;
+          state.activeSheetIndex = 0;
+          state.selectedBoxId = null;
+          renderAll();
+          setGhStatus(`Loaded ${db.sheets.length} sheets (${db.updatedAt || ""})`);
+        } else if (Array.isArray(db.cards) && db.cards.length > 0) {
+          setGhStatus(`Connected! Found ${db.cards.length} starter card(s) in database.json`);
+        } else {
+          setGhStatus("Connected to database.json (no saved sheets yet)");
+        }
+      } catch (err) {
+        setGhStatus("Load failed: " + err.message, true);
+      }
+    }
+
+    async function saveSheetsToGitHub() {
+      const token = getGitHubToken(false);
+      if (!token) {
+        setGhStatus("Save cancelled (no token)", true);
+        return;
+      }
+
+      try {
+        setGhStatus("Saving to GitHub...");
+        const apiUrl = `https://api.github.com/repos/${GH_DB.owner}/${GH_DB.repo}/contents/${GH_DB.path}`;
+
+        const metaRes = await fetch(apiUrl, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json"
+          }
+        });
+        const meta = await metaRes.json();
+        if (!metaRes.ok) throw new Error(meta.message || `HTTP ${metaRes.status}`);
+
+        const payload = {
+          updatedAt: new Date().toISOString(),
+          sheets: state.sheets
+        };
+
+        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+
+        const putRes = await fetch(apiUrl, {
+          method: "PUT",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            Accept: "application/vnd.github+json",
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: `Save ${state.sheets.length} flashcard sheets`,
+            content: encoded,
+            sha: meta.sha,
+            branch: GH_DB.branch
+          })
+        });
+
+        const putJson = await putRes.json();
+        if (!putRes.ok) throw new Error(putJson.message || `HTTP ${putRes.status}`);
+
+        setGhStatus(`Saved ${state.sheets.length} sheets to GitHub!`);
+      } catch (err) {
+        setGhStatus("Save failed: " + err.message, true);
+      }
+    }
+
+    document.getElementById("btnLoadGitHub").onclick = loadSheetsFromGitHub;
+    document.getElementById("btnSaveGitHub").onclick = saveSheetsToGitHub;
+    document.getElementById("btnSetGitHubToken").onclick = () => {
+      const t = getGitHubToken(true);
+      if (t) setGhStatus("Token saved locally in browser");
+    };
+
+    renderAll();
+  </script>
+</body>
+</html>
