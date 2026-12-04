@@ -1,0 +1,12 @@
+{
+  "updatedAt": "2026-12-05",
+  "cards": [
+    {
+      "id": 1,
+      "word": "BIG",
+      "picture": "elephant",
+      "variant": 1,
+      "font": "Fredoka"
+    }
+  ]
+}
